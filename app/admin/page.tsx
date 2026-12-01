@@ -183,7 +183,7 @@ export default function AdminPage() {
     }
     const actionLabel = editingTeacherId ? '수정' : '추가';
     const scheduleLabel = regenerateAfterTeacherChange
-      ? '오늘 일정과 2026년 9월 30일까지의 기록은 보존하고 이후 일정을 재생성합니다.'
+      ? '내일부터의 당직 일정을 다시 배정합니다.'
       : '현재 일정은 변경하지 않습니다.';
     if (!confirm(`${name} 선생님을 ${actionLabel}할까요?\n\n${scheduleLabel}`)) return;
 
@@ -223,7 +223,7 @@ export default function AdminPage() {
     const nextActive = teacher.active === false;
     const actionLabel = nextActive ? '활성화' : '비활성화';
     const scheduleLabel = regenerateAfterTeacherChange
-      ? '오늘 일정과 2026년 9월 30일까지의 기록은 보존하고 이후 일정을 재생성합니다.'
+      ? '내일부터의 당직 일정을 다시 배정합니다.'
       : '현재 일정은 변경하지 않습니다.';
     if (!confirm(`${teacher.name} 선생님을 ${actionLabel}할까요?\n\n${scheduleLabel}`)) return;
 
@@ -383,9 +383,6 @@ export default function AdminPage() {
 
       <section className="bg-white border-2 border-blue-200 rounded-xl p-4 mb-4">
         <div className="text-sm font-medium mb-1">선생님 명단 관리</div>
-        <p className="text-xs text-slate-500 mb-3">
-          추가·수정·비활성화 후 선택한 경우에만 오늘 일정과 2026년 9월 30일까지의 기록을 보존하고 이후 일정을 다시 배정합니다.
-        </p>
 
         <label className="block text-xs text-slate-500 mb-1" htmlFor="admin-pin">
           관리자 PIN
@@ -498,7 +495,7 @@ export default function AdminPage() {
               onChange={(e) => setRegenerateAfterTeacherChange(e.target.checked)}
               className="mt-0.5"
             />
-            <span>저장 후 오늘 일정과 2026년 9월까지의 기록을 보존하고 이후 일정 자동 재생성</span>
+            <span>저장 후 내일부터의 당직 일정 다시 배정</span>
           </label>
           <button
             type="button"
@@ -704,15 +701,13 @@ export default function AdminPage() {
 
       <section className="bg-white border-2 border-blue-200 rounded-xl p-4 mb-4">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-sm font-medium">보존 기간 이후 일정 변경</span>
+          <span className="text-sm font-medium">당직 일정 재배정</span>
           <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
             추천
           </span>
         </div>
         <p className="text-xs text-slate-500 mb-3">
-          선생님 명단 변경(전입/전출) 후 사용하세요.
-          <br />
-          2026년 9월 30일까지의 기록과 지난 일정은 보존합니다. 적용 전에 미리보기를 확인하세요.
+          전입·전출로 명단이 바뀌면 새 배정표를 미리 보고 적용할 수 있습니다.
         </p>
         <button
           onClick={regenerateFutureSchedule}
@@ -726,7 +721,6 @@ export default function AdminPage() {
       {preview && (
         <section className="bg-white border border-blue-200 rounded-xl p-4 mb-4">
           <h2 className="font-medium">{preview.start} ~ {preview.end} 미리보기</h2>
-          <p className="text-xs text-slate-500 my-2">2026년 9월 30일까지의 기록과 승인된 교환은 보존합니다. 아래 내용 확인 후 적용하세요.</p>
           <table className="w-full text-xs mb-3">
             <caption className="text-left py-2">선생님별 횟수와 요일 분포</caption>
             <thead><tr><th scope="col">선생님</th><th scope="col">횟수</th>{['월', '화', '수', '목', '금'].map(d => <th scope="col" key={d}>{d}</th>)}</tr></thead>
