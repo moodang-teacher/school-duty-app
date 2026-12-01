@@ -11,7 +11,7 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { effectiveStart } from '../../functions/schedule';
+import { effectiveStart, historyStart } from '../../functions/schedule';
 import { saveSchedulePreview } from '@/lib/saveSchedule';
 import {
   Teacher,
@@ -333,7 +333,7 @@ export default function AdminPage() {
       await Promise.all([loadHolidays(year, true), loadNoDutyRanges(true), loadTeacherExcludeRanges(true)]);
       const [teacherSnap, assignmentSnap] = await Promise.all([
         getDocs(collection(db, 'teachers')),
-        getDocs(query(collection(db, 'assignments'), where('date', '>=', year + '-01-01'), where('date', '<=', end))),
+        getDocs(query(collection(db, 'assignments'), where('date', '>=', historyStart(start)), where('date', '<=', end))),
       ]);
       const roster = teacherSnap.docs.map(d => ({ id: d.id, ...d.data() } as Teacher));
       const before = assignmentSnap.docs.map(d => d.data() as DutyAssignment);

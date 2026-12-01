@@ -1,10 +1,18 @@
 // Shared by the web app and Cloud Functions. Pure: never writes to Firestore.
 const POLICY_START = '2026-10-01';
+const TARGET_GAP_DAYS = 7;
+const dayNumber = date => Date.parse(date) / 86400000;
 const day = date => new Date(`${date}T00:00:00Z`).getUTCDay();
 const nextDate = date => new Date(Date.parse(`${date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
 function effectiveStart(requested, today) {
   return [requested, POLICY_START, today || requested].sort().at(-1);
+}
+
+function historyStart(startDate) {
+  const gapStart = new Date((dayNumber(startDate) - TARGET_GAP_DAYS + 1) * 86400000).toISOString().slice(0, 10);
+  const yearStart = startDate.slice(0, 4) + '-01-01';
+  return gapStart < yearStart ? gapStart : yearStart;
 }
 
 function generateFairSchedule(teachers, startDate, endDate, existing = [], options = {}) {
@@ -52,15 +60,25 @@ function generateFairSchedule(teachers, startDate, endDate, existing = [], optio
   }
   const scheduled = existing.filter(a => a.date >= startDate && a.date <= endDate).slice().sort((a, b) => a.date.localeCompare(b.date));
   const projected = roster.map(t => credits[t.id] + history.filter(a => a.teacherId === t.id).length + scheduled.filter(a => a.teacherId === t.id).length);
-  // A valid, already-balanced published schedule keeps its exact teacher totals.
-  // Only the weekday distribution changes; accepted cross-boundary swaps remain.
+  const lastHistoryDays = {};
+  for (const a of existing) {
+    if (a.date < startDate) lastHistoryDays[a.teacherId] = Math.max(lastHistoryDays[a.teacherId] ?? -Infinity, dayNumber(a.date));
+  }
+  const lastDays = { ...lastHistoryDays };
+  const publishedLastDays = { ...lastHistoryDays };
   const reuse = scheduled.length === dates.length && scheduled.every((a, i) => {
     const t = roster.find(t => t.id === a.teacherId);
-    return a.date === dates[i] && t && eligible(t, a.date);
+    const when = dayNumber(a.date);
+    const gap = when - (publishedLastDays[a.teacherId] ?? -Infinity);
+    publishedLastDays[a.teacherId] = when;
+    return a.date === dates[i] && t && eligible(t, a.date) && gap >= TARGET_GAP_DAYS;
   }) && Math.max(...projected) - Math.min(...projected) <= 2;
   const result = reuse ? scheduled.map(a => ({ ...a })) : [];
   if (reuse) result.filter(a => !fixed.has(a.date)).forEach(a => weekdays[a.teacherId][day(a.date)]++);
-  let previous = history.slice().sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.teacherId;
+  const reservedDays = new Map(roster.map(t => [t.id, []]));
+  for (const date of dates) {
+    if (fixed.has(date)) reservedDays.get(fixed.get(date).teacherId).push(dayNumber(date));
+  }
   for (let i = 0; !reuse && i < dates.length; i++) {
     const date = dates[i];
     for (const t of roster.filter(t => starts[t.id] > startDate && starts[t.id] <= date && (!i || starts[t.id] > dates[i - 1]))) {
@@ -68,39 +86,37 @@ function generateFairSchedule(teachers, startDate, endDate, existing = [], optio
     }
     if (fixed.has(date)) {
       result.push({ ...fixed.get(date) });
-      previous = fixed.get(date).teacherId;
+      lastDays[fixed.get(date).teacherId] = dayNumber(date);
       continue;
     }
     const candidates = roster.filter(t => eligible(t, date));
     if (!candidates.length) throw new Error(`${date}: 제외 조건을 지키며 배정할 선생님이 없습니다.`);
-    const nextFixed = fixed.get(dates[i + 1])?.teacherId;
-    candidates.sort((a, b) => counts[a.id] - counts[b.id] ||
-      Number(a.id === previous || a.id === nextFixed) - Number(b.id === previous || b.id === nextFixed) ||
+    const when = dayNumber(date);
+    const availableGap = t => Math.min(TARGET_GAP_DAYS,
+      when - (lastDays[t.id] ?? -Infinity),
+      (reservedDays.get(t.id).find(d => d > when) ?? Infinity) - when);
+    candidates.sort((a, b) => availableGap(b) - availableGap(a) || counts[a.id] - counts[b.id] ||
       weekdays[a.id][day(date)] - weekdays[b.id][day(date)] || a.id.localeCompare(b.id));
     const t = candidates[0];
     result.push({ date, teacherId: t.id, teacherName: t.name });
     counts[t.id]++;
     weekdays[t.id][day(date)]++;
-    previous = t.id;
+    lastDays[t.id] = when;
   }
   // Exchange unfixed dates to improve weekday balance without changing totals.
   // Include history and future fixed duties when measuring adjacent-day burden.
-  const prior = history.slice().sort((a, b) => a.date.localeCompare(b.date)).at(-1);
-  const lastHistoryDates = Object.fromEntries(roster.map(t => [t.id, history.filter(a => a.teacherId === t.id).map(a => a.date).sort().at(-1)]));
+  const calendarDays = dates.map(dayNumber);
   const score = () => {
-    let value = Object.values(weekdays).reduce((sum, w) => sum + w.reduce((s, n) => s + n * n, 0), 0);
-    const lastDates = { ...lastHistoryDates };
+    const weekdayImbalance = Object.values(weekdays).reduce((sum, w) => sum + w.reduce((s, n) => s + n * n, 0), 0);
+    let shortfall = 0;
+    const previousDays = { ...lastHistoryDays };
     for (let i = 0; i < result.length; i++) {
-      const before = i ? result[i - 1] : prior;
-      if (before?.teacherId === result[i].teacherId) value += 1000;
-      const a = result[i];
-      if (lastDates[a.teacherId]) {
-        const gap = (Date.parse(a.date) - Date.parse(lastDates[a.teacherId])) / 86400000;
-        value += Math.max(0, 5 - gap) ** 2 * 10;
-      }
-      lastDates[a.teacherId] = a.date;
+      const id = result[i].teacherId;
+      const gap = calendarDays[i] - (previousDays[id] ?? -Infinity);
+      shortfall += Math.max(0, TARGET_GAP_DAYS - gap) ** 2;
+      previousDays[id] = calendarDays[i];
     }
-    return value;
+    return { shortfall, weekdayImbalance };
   };
   let current = score();
   const exchange = (a, b) => {
@@ -118,11 +134,15 @@ function generateFairSchedule(teachers, startDate, endDate, existing = [], optio
       if (!eligible(roster.find(t => t.id === a.teacherId), b.date) || !eligible(roster.find(t => t.id === b.teacherId), a.date)) continue;
       exchange(a, b);
       const candidate = score();
-      if (candidate < current) { current = candidate; improved = true; } else exchange(a, b);
+      if (candidate.shortfall < current.shortfall ||
+          (candidate.shortfall === current.shortfall && candidate.weekdayImbalance < current.weekdayImbalance)) {
+        current = candidate;
+        improved = true;
+      } else exchange(a, b);
     }
     if (!improved) break;
   }
   return result;
 }
 
-module.exports = { POLICY_START, effectiveStart, generateFairSchedule };
+module.exports = { POLICY_START, effectiveStart, historyStart, generateFairSchedule };

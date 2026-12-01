@@ -7,6 +7,34 @@ const count = (rows, id) => rows.filter(a => a.teacherId === id).length;
 const duty = (date, teacherId, extra = {}) => ({ date, teacherId, teacherName: teacherId, ...extra });
 const distribution = (rows, id) => [1, 2, 3, 4, 5].map(day => rows.filter(a => a.teacherId === id && new Date(a.date).getUTCDay() === day).length);
 
+test('a returning teacher with fewer duties gets a week between assignments', () => {
+  const teachers = roster(6).map(t => ({ ...t, dutyStartDate: '2026-01-01' }));
+  const history = [];
+  for (let i = 2; i <= 19; i++) {
+    const date = new Date(Date.UTC(2026, 10, i));
+    if (![0, 6].includes(date.getUTCDay())) {
+      history.push(duty(date.toISOString().slice(0, 10), 't' + (1 + history.length % 5)));
+    }
+  }
+  const options = { isTeacherExcluded: (id, date) => id === 't0' && date <= '2026-11-27' };
+  const result = generate(teachers, '2026-11-23', '2026-12-18', history, options);
+  const duties = result.filter(a => a.teacherId === 't0');
+  assert(duties.length >= 2);
+  assert(duties[0].date > '2026-11-27');
+  for (let i = 1; i < duties.length; i++) {
+    assert(Date.parse(duties[i].date) - Date.parse(duties[i - 1].date) >= 7 * 86400000);
+  }
+});
+
+test('when a week is impossible, use the larger gap including year-end and upcoming swaps', () => {
+  const teachers = roster(3);
+  const fixed = duty('2027-01-05', 't2', { swappedFrom: 't1' });
+  const existing = [duty('2026-12-30', 't0'), duty('2026-12-31', 't1'), fixed];
+  const result = generate(teachers, '2027-01-04', '2027-01-05', existing);
+  assert.equal(result[0].teacherId, 't0');
+  assert.deepEqual(result[1], fixed);
+});
+
 test('cutover protects all dates through September 30 and input objects', () => {
   const history = [duty('2026-09-30', 't0')];
   const before = JSON.stringify(history);

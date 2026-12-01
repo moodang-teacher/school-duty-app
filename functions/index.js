@@ -7,7 +7,7 @@ const { defineSecret } = require('firebase-functions/params');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
-const { effectiveStart, generateFairSchedule } = require('./schedule');
+const { effectiveStart, historyStart, generateFairSchedule } = require('./schedule');
 
 initializeApp();
 const db = getFirestore();
@@ -228,7 +228,7 @@ async function regenerateScheduleFrom(startDate) {
         transaction.get(db.collection('noDutyRanges')),
         transaction.get(db.collection('teacherExcludeRanges')),
         transaction.get(db.collection('assignments')
-          .where('date', '>=', `${year}-01-01`)
+          .where('date', '>=', historyStart(startDate))
           .where('date', '<=', endDate)),
       ]);
 
