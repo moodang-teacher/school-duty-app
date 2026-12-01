@@ -162,7 +162,7 @@ export default function PrintPage() {
       <style jsx global>{`
         @page {
           size: A4 portrait;
-          margin: 10mm;
+          margin: 10mm 10mm 10mm 20mm;
         }
         @media print {
           .no-print {
@@ -176,7 +176,7 @@ export default function PrintPage() {
             margin: 0 !important;
             padding: 0 !important;
             max-width: none !important;
-            width: 190mm !important;
+            width: auto;
           }
         }
         .print-page {
@@ -248,6 +248,26 @@ export default function PrintPage() {
         .print-footer {
           break-inside: avoid;
         }
+        .print-title {
+          text-align: center;
+          font-size: 22pt;
+          font-weight: 700;
+          text-decoration: underline;
+          margin: 0 0 4px;
+        }
+        @media print {
+          .print-title {
+            font-size: 19pt;
+            line-height: 1.2;
+          }
+          .print-table td {
+            padding: 7px 0;
+            font-size: 11pt;
+          }
+          .info-section {
+            margin: 10px 0;
+          }
+        }
       `}</style>
 
       {/* 화면 컨트롤 (인쇄 시 숨김) */}
@@ -307,15 +327,7 @@ export default function PrintPage() {
         className="print-page max-w-4xl mx-auto bg-white p-8 my-4 shadow-md"
       >
         {/* 제목 */}
-        <h1
-          style={{
-            textAlign: 'center',
-            fontSize: '22pt',
-            fontWeight: 700,
-            textDecoration: 'underline',
-              margin: '0 0 4px',
-          }}
-        >
+        <h1 className="print-title">
           일일 당직 근무자 명단
         </h1>
 
