@@ -162,7 +162,7 @@ export default function PrintPage() {
       <style jsx global>{`
         @page {
           size: A4 portrait;
-          margin: 10mm 10mm 10mm 20mm;
+          margin: 14mm 10mm 10mm 20mm;
         }
         @media print {
           .no-print {
@@ -255,17 +255,24 @@ export default function PrintPage() {
           text-decoration: underline;
           margin: 0 0 4px;
         }
+        .duty-notes {
+          margin-top: 20px;
+        }
         @media print {
           .print-title {
             font-size: 19pt;
             line-height: 1.2;
+            margin-bottom: 4mm;
           }
           .print-table td {
             padding: 7px 0;
             font-size: 11pt;
           }
+          .duty-notes {
+            margin-top: 8mm;
+          }
           .info-section {
-            margin: 10px 0;
+            margin: 5mm 0 7mm;
           }
         }
       `}</style>
@@ -411,7 +418,7 @@ export default function PrintPage() {
         </table>
 
         {/* 숙지사항 */}
-        <div style={{ marginTop: '20px' }}>
+        <div className="duty-notes">
           <h2
             style={{
               textAlign: 'center',
