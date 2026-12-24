@@ -375,13 +375,13 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen max-w-md mx-auto bg-slate-50 p-4">
-      <header className="mb-4">
-        <h1 className="text-xl font-semibold">관리자 도구</h1>
-        <p className="text-xs text-slate-500 mt-1">공휴일 갱신 및 일정 재생성</p>
+    <main className="mx-auto grid min-h-screen max-w-md content-start gap-4 bg-slate-50 p-4 sm:max-w-xl lg:max-w-6xl lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:p-8">
+      <header className="lg:col-span-2 lg:pb-1">
+        <h1 className="text-xl font-semibold lg:text-2xl">관리자 도구</h1>
+        <p className="mt-1 text-xs text-slate-500 lg:text-sm">공휴일 갱신 및 일정 재생성</p>
       </header>
 
-      <section className="bg-white border-2 border-blue-200 rounded-xl p-4 mb-4">
+      <section className="min-w-0 rounded-xl border-2 border-blue-200 bg-white p-4 lg:row-span-4 lg:p-5">
         <div className="text-sm font-medium mb-1">선생님 명단 관리</div>
 
         <label className="block text-xs text-slate-500 mb-1" htmlFor="admin-pin">
@@ -401,7 +401,7 @@ export default function AdminPage() {
         <label className="block text-xs text-slate-500 mb-1" htmlFor="duty-start-date">최초 당직 참여일 (교환 전 기준, 신규 등록 시 미입력하면 등록일)</label>
         <input id="duty-start-date" type="date" value={dutyStartDate} onChange={e => setDutyStartDate(e.target.value)} className="w-full border rounded-md p-2 mb-3" />
 
-        <div className="space-y-2 mb-4">
+        <div className="mb-4 space-y-2 lg:max-h-96 lg:overflow-y-auto lg:overscroll-contain">
           {teachers.map((teacher) => (
             <div
               key={teacher.id}
@@ -508,18 +508,18 @@ export default function AdminPage() {
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
         <div className="text-sm font-medium mb-3">현황</div>
         <div className="space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-slate-500">등록된 선생님</span>
-            <span className="font-medium">
+          <div className="flex justify-between gap-3">
+            <span className="shrink-0 text-slate-500">등록된 선생님</span>
+            <span className="text-right font-medium">
               {teachers.filter((teacher) => teacher.active !== false).length}명
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">공휴일 데이터</span>
-            <span className="font-medium">
+          <div className="flex justify-between gap-3">
+            <span className="shrink-0 text-slate-500">공휴일 데이터</span>
+            <span className="text-right font-medium">
               {holidayList.length === 0
                 ? '없음'
                 : holidayList.map((h) => `${h.year}년(${h.count}개)`).join(', ')}
@@ -528,7 +528,7 @@ export default function AdminPage() {
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
         <div className="text-sm font-medium mb-2">공휴일 가져오기</div>
         <p className="text-xs text-slate-500 mb-3">
           공공데이터포털에서 해당 연도의 공휴일을 받아옵니다.
@@ -538,21 +538,21 @@ export default function AdminPage() {
             type="number"
             value={year}
             onChange={(e) => { setYear(Number(e.target.value)); setPreview(null); }}
-            className="flex-1 px-3 py-2 border border-slate-200 rounded-md text-sm"
+            className="min-w-0 flex-1 rounded-md border border-slate-200 px-3 py-2 text-sm"
             min={2024}
             max={2030}
           />
           <button
             onClick={fetchHolidays}
             disabled={loading}
-            className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md disabled:bg-slate-300"
+            className="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm text-white disabled:bg-slate-300"
           >
             {loading ? '처리중...' : '가져오기'}
           </button>
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
         <div className="text-sm font-medium mb-2">당직 비적용 기간</div>
         <p className="text-xs text-slate-500 mb-3">
           방학 등 당직이 필요 없는 기간을 등록합니다. 이 기간의 날짜는 당직 배정에서
@@ -586,18 +586,18 @@ export default function AdminPage() {
           </div>
         )}
 
-        <div className="flex gap-2 mb-2">
+        <div className="mb-2 grid grid-cols-2 gap-2">
           <input
             type="date"
             value={rangeStart}
             onChange={(e) => setRangeStart(e.target.value)}
-            className="flex-1 px-2 py-2 border border-slate-200 rounded-md text-sm"
+            className="w-full min-w-0 rounded-md border border-slate-200 px-2 py-2 text-sm"
           />
           <input
             type="date"
             value={rangeEnd}
             onChange={(e) => setRangeEnd(e.target.value)}
-            className="flex-1 px-2 py-2 border border-slate-200 rounded-md text-sm"
+            className="w-full min-w-0 rounded-md border border-slate-200 px-2 py-2 text-sm"
           />
         </div>
         <div className="flex gap-2">
@@ -606,19 +606,19 @@ export default function AdminPage() {
             value={rangeReason}
             onChange={(e) => setRangeReason(e.target.value)}
             placeholder="예: 여름방학"
-            className="flex-1 px-3 py-2 border border-slate-200 rounded-md text-sm"
+            className="min-w-0 flex-1 rounded-md border border-slate-200 px-3 py-2 text-sm"
           />
           <button
             onClick={handleAddNoDutyRange}
             disabled={loading}
-            className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md disabled:bg-slate-300"
+            className="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm text-white disabled:bg-slate-300"
           >
             추가
           </button>
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
         <div className="text-sm font-medium mb-2">선생님별 당직 제외</div>
         <p className="text-xs text-slate-500 mb-3">
           특정 선생님이 특정 기간(예: 개인 사정으로 미출근) 동안 당직에서 제외됩니다.
@@ -667,18 +667,18 @@ export default function AdminPage() {
             ))}
           </select>
         </div>
-        <div className="flex gap-2 mb-2">
+        <div className="mb-2 grid grid-cols-2 gap-2">
           <input
             type="date"
             value={excludeStart}
             onChange={(e) => setExcludeStart(e.target.value)}
-            className="flex-1 px-2 py-2 border border-slate-200 rounded-md text-sm"
+            className="w-full min-w-0 rounded-md border border-slate-200 px-2 py-2 text-sm"
           />
           <input
             type="date"
             value={excludeEnd}
             onChange={(e) => setExcludeEnd(e.target.value)}
-            className="flex-1 px-2 py-2 border border-slate-200 rounded-md text-sm"
+            className="w-full min-w-0 rounded-md border border-slate-200 px-2 py-2 text-sm"
           />
         </div>
         <div className="flex gap-2">
@@ -687,50 +687,57 @@ export default function AdminPage() {
             value={excludeReason}
             onChange={(e) => setExcludeReason(e.target.value)}
             placeholder="사유 (선택, 예: 개인 사정)"
-            className="flex-1 px-3 py-2 border border-slate-200 rounded-md text-sm"
+            className="min-w-0 flex-1 rounded-md border border-slate-200 px-3 py-2 text-sm"
           />
           <button
             onClick={handleAddTeacherExcludeRange}
             disabled={loading}
-            className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md disabled:bg-slate-300"
+            className="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm text-white disabled:bg-slate-300"
           >
             추가
           </button>
         </div>
       </section>
 
-      <section className="bg-white border-2 border-blue-200 rounded-xl p-4 mb-4">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-sm font-medium">당직 일정 재배정</span>
-          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-            추천
-          </span>
+      <section className="rounded-xl border-2 border-blue-200 bg-white p-4 lg:col-span-2 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:p-5">
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="text-sm font-medium">당직 일정 재배정</span>
+            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">추천</span>
+          </div>
+          <p className="mb-3 text-xs text-slate-500 lg:mb-0">
+            전입·전출로 명단이 바뀌면 새 배정표를 미리 보고 적용할 수 있습니다.
+          </p>
         </div>
-        <p className="text-xs text-slate-500 mb-3">
-          전입·전출로 명단이 바뀌면 새 배정표를 미리 보고 적용할 수 있습니다.
-        </p>
         <button
           onClick={regenerateFutureSchedule}
           disabled={loading}
-          className="w-full px-4 py-2 bg-blue-600 text-white text-sm rounded-md disabled:bg-slate-300"
+          className="w-full shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm text-white disabled:bg-slate-300 lg:w-auto"
         >
           {loading ? '처리중...' : '일정 미리보기'}
         </button>
       </section>
 
       {preview && (
-        <section className="bg-white border border-blue-200 rounded-xl p-4 mb-4">
+        <section className="min-w-0 rounded-xl border border-blue-200 bg-white p-4 lg:col-span-2 lg:p-5">
           <h2 className="font-medium">{preview.start} ~ {preview.end} 미리보기</h2>
-          <table className="w-full text-xs mb-3">
-            <caption className="text-left py-2">선생님별 횟수와 요일 분포</caption>
-            <thead><tr><th scope="col">선생님</th><th scope="col">횟수</th>{['월', '화', '수', '목', '금'].map(d => <th scope="col" key={d}>{d}</th>)}</tr></thead>
-            <tbody>{Array.from(new Set(preview.after.map(a => a.teacherId))).map(id => {
-              const own = preview.after.filter(a => a.teacherId === id);
-              return <tr key={id}><th scope="row">{own[0].teacherName}</th><td className="text-center">{own.length}</td>{[1, 2, 3, 4, 5].map(day => <td className="text-center" key={day}>{own.filter(a => new Date(a.date).getUTCDay() === day).length}</td>)}</tr>;
-            })}</tbody>
-          </table>
-          <div className="max-h-80 overflow-auto text-sm">
-            {preview.after.map(a => <div key={a.date} className="flex justify-between py-1 border-b"><span>{a.date}{a.swappedFrom ? ' (확정 교환)' : ''}</span><span>{a.teacherName}</span></div>)}
+          <div className="mt-2 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-6">
+            <div className="min-w-0 overflow-x-auto">
+              <table className="w-full text-xs lg:text-sm">
+                <caption className="py-2 text-left">선생님별 횟수와 요일 분포</caption>
+                <thead><tr><th scope="col">선생님</th><th scope="col">횟수</th>{['월', '화', '수', '목', '금'].map(d => <th scope="col" key={d}>{d}</th>)}</tr></thead>
+                <tbody>{Array.from(new Set(preview.after.map(a => a.teacherId))).map(id => {
+                  const own = preview.after.filter(a => a.teacherId === id);
+                  return <tr key={id} className="border-t border-slate-100"><th scope="row" className="break-all px-1 py-1.5 text-left font-medium">{own[0].teacherName}</th><td className="text-center">{own.length}</td>{[1, 2, 3, 4, 5].map(day => <td className="text-center" key={day}>{own.filter(a => new Date(a.date).getUTCDay() === day).length}</td>)}</tr>;
+                })}</tbody>
+              </table>
+            </div>
+            <div>
+              <h3 className="py-2 text-xs lg:text-sm">날짜별 배정</h3>
+              <div className="max-h-80 overflow-auto text-sm">
+                {preview.after.map(a => <div key={a.date} className="flex justify-between gap-3 border-b py-1.5"><span className="shrink-0">{a.date}{a.swappedFrom ? ' (확정 교환)' : ''}</span><span className="min-w-0 break-all text-right">{a.teacherName}</span></div>)}
+              </div>
+            </div>
           </div>
           <button onClick={applyPreview} disabled={loading} className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-md disabled:bg-slate-300">미리보기 일정 적용</button>
         </section>
@@ -738,7 +745,7 @@ export default function AdminPage() {
 
       {result && (
         <div
-          className={`p-3 rounded-md text-sm whitespace-pre-line ${
+          className={`whitespace-pre-line rounded-md p-3 text-sm lg:col-span-2 ${
             result.startsWith('✓')
               ? 'bg-green-50 text-green-700 border border-green-200'
               : 'bg-red-50 text-red-700 border border-red-200'
@@ -750,10 +757,10 @@ export default function AdminPage() {
 
       <a
         href="/"
-        className="block mt-6 text-center text-sm text-blue-600 underline"
+        className="block py-2 text-center text-sm text-blue-600 underline lg:col-span-2"
       >
         ← 메인 페이지로 돌아가기
       </a>
-    </div>
+    </main>
   );
 }
