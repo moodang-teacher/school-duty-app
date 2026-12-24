@@ -14,6 +14,7 @@ import {
 import { ko } from 'date-fns/locale';
 import { DutyAssignment } from '@/lib/schedule';
 import SplashScreen from '@/components/SplashScreen';
+import SchoolLogo from '@/components/SchoolLogo';
 
 interface Row {
   type: 'duty' | 'holiday';
@@ -493,12 +494,8 @@ export default function PrintPage() {
               </tbody>
             </table>
 
-            <div style={{ textAlign: 'center', marginTop: '6px' }}>
-              <img
-                src="/images/iti_logo.png"
-                alt="인천직업전문학교"
-                style={{ height: '45px', display: 'inline-block' }}
-              />
+            <div className="mt-[6px] flex min-h-[45px] items-center justify-center">
+              <SchoolLogo className="block h-auto w-56 max-w-full" />
             </div>
           </div>
         </div>

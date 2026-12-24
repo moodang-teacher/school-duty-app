@@ -1,5 +1,7 @@
 'use client';
 
+import SchoolLogo from './SchoolLogo';
+
 interface Props {
   message?: string;
   progress?: number; // 0~100, 지정하면 프로그레스바 표시
@@ -32,13 +34,7 @@ export default function SplashScreen({ message = '불러오는 중...', progress
       </div>
 
       <div className="flex shrink-0 justify-center px-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <img
-          src="/images/ITI_logo.svg"
-          alt="인천직업전문학교"
-          width={628}
-          height={99}
-          className="h-auto w-44 max-w-full"
-        />
+        <SchoolLogo />
       </div>
 
       <style jsx>{`

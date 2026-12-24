@@ -32,6 +32,7 @@ import {
   deleteTeacherExcludeRange,
 } from '@/lib/teacherExcludeRanges';
 import SplashScreen from '@/components/SplashScreen';
+import SchoolLogo from '@/components/SchoolLogo';
 
 export default function AdminPage() {
   const [ready, setReady] = useState(false);
@@ -375,7 +376,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen max-w-md mx-auto bg-slate-50 p-4">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col bg-slate-50 p-4">
       <header className="mb-4">
         <h1 className="text-xl font-semibold">관리자 도구</h1>
         <p className="text-xs text-slate-500 mt-1">공휴일 갱신 및 일정 재생성</p>
@@ -754,6 +755,9 @@ export default function AdminPage() {
       >
         ← 메인 페이지로 돌아가기
       </a>
+      <footer className="mt-auto flex justify-center px-6 pt-6 pb-2">
+        <SchoolLogo />
+      </footer>
     </div>
   );
 }
