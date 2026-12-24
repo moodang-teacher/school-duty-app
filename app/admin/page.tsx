@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
@@ -63,6 +63,8 @@ export default function AdminPage() {
   const [preview, setPreview] = useState<{start: string; end: string; before: DutyAssignment[]; after: DutyAssignment[]} | null>(null);
   const [teacherWeekdays, setTeacherWeekdays] = useState<number[]>([]);
   const [regenerateAfterTeacherChange, setRegenerateAfterTeacherChange] = useState(true);
+  const pinInput = useRef<HTMLInputElement>(null);
+  const [teacherNotice, setTeacherNotice] = useState('');
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
@@ -178,14 +180,18 @@ export default function AdminPage() {
     return call({ ...data, adminPin });
   }
 
+  function requireTeacherPin() {
+    if (adminPin.trim()) return true;
+    setTeacherNotice('관리자 PIN을 입력한 뒤 다시 눌러 주세요.');
+    pinInput.current?.focus();
+    return false;
+  }
+
   async function handleSaveTeacher() {
     const name = teacherName.trim();
-    if (!adminPin) {
-      setResult('❌ 관리자 PIN을 입력하세요.');
-      return;
-    }
+    if (!requireTeacherPin()) return;
     if (!name) {
-      setResult('❌ 선생님 이름을 입력하세요.');
+      setTeacherNotice('선생님 이름을 입력하세요.');
       return;
     }
     const actionLabel = editingTeacherId ? '수정' : '추가';
@@ -195,6 +201,7 @@ export default function AdminPage() {
     if (!confirm(`${name} 선생님을 ${actionLabel}할까요?\n\n${scheduleLabel}`)) return;
 
     setLoading(true);
+    setTeacherNotice('');
     setResult('');
     try {
       const response = await callManageTeacher({
@@ -208,7 +215,7 @@ export default function AdminPage() {
       const data = response.data as { regenerated: boolean; generatedCount: number };
       await loadTeachers();
       resetTeacherForm();
-      setResult(
+      setTeacherNotice(
         `✓ 선생님 명단을 ${actionLabel}했습니다.` +
           (data.regenerated
             ? `\n오늘 일정은 유지하고 내일부터 ${data.generatedCount}개 일정을 재생성했습니다.`
@@ -216,17 +223,14 @@ export default function AdminPage() {
       );
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      setResult(`❌ 실패: ${msg}`);
+      setTeacherNotice(`❌ 실패: ${msg}`);
     } finally {
       setLoading(false);
     }
   }
 
   async function handleSetTeacherActive(teacher: Teacher) {
-    if (!adminPin) {
-      setResult('❌ 관리자 PIN을 입력하세요.');
-      return;
-    }
+    if (!requireTeacherPin()) return;
     const nextActive = teacher.active === false;
     const actionLabel = nextActive ? '활성화' : '비활성화';
     const scheduleLabel = regenerateAfterTeacherChange
@@ -235,6 +239,7 @@ export default function AdminPage() {
     if (!confirm(`${teacher.name} 선생님을 ${actionLabel}할까요?\n\n${scheduleLabel}`)) return;
 
     setLoading(true);
+    setTeacherNotice(`${teacher.name} 선생님을 ${actionLabel}하는 중입니다…`);
     setResult('');
     try {
       const response = await callManageTeacher({
@@ -246,7 +251,7 @@ export default function AdminPage() {
       const data = response.data as { regenerated: boolean; generatedCount: number };
       await loadTeachers();
       if (editingTeacherId === teacher.id) resetTeacherForm();
-      setResult(
+      setTeacherNotice(
         `✓ ${teacher.name} 선생님을 ${actionLabel}했습니다.` +
           (data.regenerated
             ? `\n오늘 일정은 유지하고 내일부터 ${data.generatedCount}개 일정을 재생성했습니다.`
@@ -254,7 +259,13 @@ export default function AdminPage() {
       );
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      setResult(`❌ 실패: ${msg}`);
+      setTeacherNotice(`❌ ${actionLabel} 처리 중 오류: ${msg}`);
+      // 서버에서 명단 저장 이후 일정 재배정만 실패할 수도 있다.
+      try {
+        await loadTeachers();
+      } catch {
+        setTeacherNotice(`❌ ${msg}\n명단을 새로고침해 상태를 확인하세요.`);
+      }
     } finally {
       setLoading(false);
     }
@@ -428,18 +439,34 @@ export default function AdminPage() {
         </label>
         <input
           id="admin-pin"
+          ref={pinInput}
           type="password"
           inputMode="numeric"
           autoComplete="current-password"
           value={adminPin}
-          onChange={(e) => setAdminPin(e.target.value)}
-          placeholder="Firebase Secret에 설정한 PIN"
+          onChange={(e) => {
+            setAdminPin(e.target.value);
+            setTeacherNotice('');
+          }}
+          placeholder="명단 추가·수정·활성화·비활성화 시 필요"
           className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm lg:text-base mb-3"
         />
 
         <label className="block text-xs lg:text-sm text-slate-500 mb-1" htmlFor="duty-start-date">최초 당직 참여일 (교환 전 기준, 신규 등록 시 미입력하면 등록일)</label>
         <input id="duty-start-date" type="date" value={dutyStartDate} onChange={e => setDutyStartDate(e.target.value)} className="w-full border rounded-md p-2 mb-3" />
 
+        {teacherNotice && (
+          <div
+            role="status"
+            className={`sticky top-2 z-10 mb-3 whitespace-pre-line rounded-md border p-3 text-sm lg:text-base ${
+              teacherNotice.startsWith('✓')
+                ? 'border-green-200 bg-green-50 text-green-800'
+                : loading ? 'border-blue-200 bg-blue-50 text-blue-800' : 'border-red-200 bg-red-50 text-red-800'
+            }`}
+          >
+            {teacherNotice}
+          </div>
+        )}
         <div className="mb-4 space-y-2 lg:max-h-96 lg:overflow-y-auto lg:overscroll-contain">
           {teachers.map((teacher) => (
             <div
@@ -477,7 +504,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => handleSetTeacherActive(teacher)}
                   disabled={loading}
-                  className={teacher.active === false ? 'text-emerald-600' : 'text-amber-700'}
+                  className={`rounded-md px-2 py-2 disabled:opacity-50 ${teacher.active === false ? 'text-emerald-600' : 'text-amber-700'}`}
                 >
                   {teacher.active === false ? '활성화' : '비활성화'}
                 </button>
