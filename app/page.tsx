@@ -107,7 +107,10 @@ export default function Page() {
   // 첫 접속 선택 화면
   if (!currentTeacherId && teachers.length > 0) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col p-6">
+      <div className="min-h-screen p-6 max-w-md mx-auto">
+        <div className="mb-6 flex justify-center">
+          <SchoolLogo />
+        </div>
         <h1 className="text-xl font-semibold mb-2">본인을 선택해주세요</h1>
         <p className="text-sm text-slate-500 mb-4">한 번만 선택하면 다음부터 자동 로그인됩니다.</p>
 
@@ -150,23 +153,20 @@ export default function Page() {
             </button>
           ))}
         </div>
-        <footer className="mt-auto flex justify-center pt-8">
-          <SchoolLogo />
-        </footer>
       </div>
     );
   }
 
   if (teachers.length === 0) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col p-6">
+      <div className="min-h-screen p-6 max-w-md mx-auto">
+        <div className="mb-6 flex justify-center">
+          <SchoolLogo />
+        </div>
         <h1 className="text-xl font-semibold mb-2">초기 설정 필요</h1>
         <p className="text-sm text-slate-500">
           관리자 페이지(`/admin`)에서 선생님 명단을 먼저 등록해주세요. README.md를 참조하세요.
         </p>
-        <footer className="mt-auto flex justify-center pt-8">
-          <SchoolLogo />
-        </footer>
       </div>
     );
   }
@@ -187,7 +187,7 @@ export default function Page() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col bg-slate-50 pb-24">
+    <div className="min-h-screen max-w-md mx-auto bg-slate-50 pb-24">
       <header className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <h1 className="text-lg font-semibold">당직ON - ITI 당직관리</h1>
         <span className="text-xs text-slate-500">
@@ -210,7 +210,10 @@ export default function Page() {
         </span>
       </header>
 
-      <main className="flex-1 p-4">
+      <main className="p-4">
+        <div className="mb-4 flex justify-center">
+          <SchoolLogo />
+        </div>
         {tab === 'home' && (
           <HomeScreen
             assignments={assignments}
@@ -231,10 +234,6 @@ export default function Page() {
           />
         )}
       </main>
-
-      <footer className="flex justify-center px-6 pt-4">
-        <SchoolLogo />
-      </footer>
 
       <nav
         className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 grid ${
