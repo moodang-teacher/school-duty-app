@@ -188,6 +188,9 @@ export default function Page() {
 
   return (
     <div className="min-h-screen max-w-md mx-auto bg-slate-50 pb-24">
+      <div className="flex justify-center bg-white px-4 pt-4 pb-1">
+        <SchoolLogo />
+      </div>
       <header className="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <h1 className="text-lg font-semibold">당직ON - ITI 당직관리</h1>
         <span className="text-xs text-slate-500">
@@ -211,9 +214,6 @@ export default function Page() {
       </header>
 
       <main className="p-4">
-        <div className="mb-4 flex justify-center">
-          <SchoolLogo />
-        </div>
         {tab === 'home' && (
           <HomeScreen
             assignments={assignments}
